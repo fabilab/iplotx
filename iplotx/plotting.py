@@ -44,8 +44,11 @@ def network(
 
     Parameters:
         network: The network to plot. Can be a networkx or igraph graph.
-        layout: The layout to use for plotting. If None, a layout will be looked for in the
-            network object and, if none is found, an exception is raised. Defaults to None.
+        layout: The layout to use for plotting. If None, the following options are tried ina layout will be looked for in the
+            order:
+              - Check in the network object for a precomputed layout.
+              - Call a default layout function from the network library provider.
+            If neither succeeds, an exception is raised.
         vertex_labels: The labels for the vertices. If None or False, no vertex labels
             will be drawn. If a list, the labels are taken from the list. If a dict, the keys
             should be the vertex IDs and the values should be the labels. If True (a single

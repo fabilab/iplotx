@@ -5,23 +5,22 @@ build-backend = "hatchling.build"
 [project]
 name = "iplotx"
 description = "Universal network and tree visualisation library."
-authors = [
-  {name = "Fabio Zanini", email = "fabio.zanini@unsw.edu.au"}
-]
-maintainers = [
-  {name = "Fabio Zanini", email = "fabio.zanini@unsw.edu.au"}
-]
+authors = [{ name = "Fabio Zanini", email = "fabio.zanini@unsw.edu.au" }]
+maintainers = [{ name = "Fabio Zanini", email = "fabio.zanini@unsw.edu.au" }]
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
-dependencies = [
-  "matplotlib>=3.10.1",
-  "numpy>=2.0.0",
-  "pandas>=2.0.0",
-]
-license = {text = "MIT"}
+dependencies = ["matplotlib>=3.10.1", "numpy>=2.0.0", "pandas>=2.0.0"]
+license = { text = "MIT" }
 license-files = ["LICEN[CS]E.*"]
-keywords = ["network", "graph", "visualisation", "plotting", "tree", "phylogeny"]
+keywords = [
+  "network",
+  "graph",
+  "visualisation",
+  "plotting",
+  "tree",
+  "phylogeny",
+]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Programming Language :: Python :: 3",
@@ -38,15 +37,11 @@ classifiers = [
   "Topic :: System :: Networking",
   "Typing :: Typed",
   "Framework :: Matplotlib",
-  ]
+]
 
 [project.optional-dependencies]
-networkx = [
-  "networkx>=2.0.0",
-]
-igraph = [
-  "igraph>=0.11.0",
-]
+networkx = ["networkx>=2.0.0"]
+igraph = ["igraph>=0.11.0"]
 
 [dependency-groups]
 test = [
@@ -67,6 +62,7 @@ test = [
   "dendropy>=5.0.8",
   "phyloframe>=0.7.0",
   "matplotlib>=3.11rc1; python_version >= '3.11'",
+  "iplotx",
 ]
 docs = [
   "sphinx",
@@ -87,7 +83,11 @@ docs = [
   "seaborn>=0.13.0",
 ]
 typing = ["mypy", "types-requests"]
-typing-test = [{include-group = "typing"}, {include-group = "test"}, "useful-types"]
+typing-test = [
+  { include-group = "typing" },
+  { include-group = "test" },
+  "useful-types",
+]
 
 [project.urls]
 Homepage = "https://github.com/fabilab/iplotx"

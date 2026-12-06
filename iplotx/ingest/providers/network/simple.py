@@ -6,9 +6,6 @@ from collections.abc import Hashable
 import numpy as np
 import pandas as pd
 
-from ....typing import (
-    LayoutType,
-)
 from ...typing import (
     NetworkDataProvider,
     NetworkData,
@@ -21,7 +18,7 @@ from ....utils.internal import (
 class SimpleNetworkDataProvider(NetworkDataProvider):
     def __call__(
         self,
-        layout: Optional[LayoutType] = None,
+        layout: pd.DataFrame,
         vertex_labels: Optional[Sequence[str] | dict[Hashable, str] | pd.Series] = None,
         edge_labels: Optional[Sequence[str] | dict[str]] = None,
     ) -> NetworkData:
@@ -47,15 +44,7 @@ class SimpleNetworkDataProvider(NetworkDataProvider):
         vertices = list(vertices)
 
         # NOTE: This is underpowered, but it's ok for a simple educational provider
-        if isinstance(layout, pd.DataFrame):
-            vertex_df = layout.loc[vertices].copy()
-        elif isinstance(layout, dict):
-            vertex_df = pd.DataFrame(layout).T.loc[vertices]
-        else:
-            vertex_df = pd.DataFrame(
-                index=vertices,
-                data=layout,
-            )
+        vertex_df = layout.loc[vertices].copy()
         ndim = vertex_df.shape[1]
         vertex_df.columns = _make_layout_columns(ndim)
 
@@ -116,3 +105,15 @@ class SimpleNetworkDataProvider(NetworkDataProvider):
             nodes.add(edge[0])
             nodes.add(edge[1])
         return len(nodes)
+
+    def ensure_layout(self, layout):
+        """Validate or compute a layout for the network, with default options."""
+        nvertices = self.number_of_vertices()
+
+        if nvertices == 0:
+            return []
+
+        if layout is None:
+            raise ValueError("No layout provided.")
+
+        return layout

@@ -17,10 +17,16 @@ from ..ingest.heuristics import (
     normalise_layout,
     normalise_grouping,
 )
+from ..ingest import (
+    ingest_network_data,
+)
 from ..style import get_style, rotate_style
 from ..utils.geometry import (
     convex_hull,
     _compute_group_path_with_vertex_padding,
+)
+from ..utils.internal import (
+    _make_layout_columns,
 )
 
 
@@ -65,8 +71,16 @@ class GroupingCollection(PatchCollection):
         self._points_per_curve = points_per_curve
 
         network = kwargs.pop("network", None)
-        self.layout = layout = normalise_layout(layout, network=network)
-        self.ndim = layout.shape[1]
+        if network is not None:
+            network_data = ingest_network_data(
+                network,
+                layout,
+            )
+            self.ndim = network_data["vertex_df"].shape[1]
+            self.layout = network_data["vertex_df"][_make_layout_columns(self.ndim)]
+        else:
+            self.layout = layout = normalise_layout(layout)
+            self.ndim = layout.shape[1]
 
         patches, grouping, coords_hulls = self._create_patches(
             grouping,

@@ -7,12 +7,6 @@ import importlib
 import numpy as np
 import pandas as pd
 
-from ....typing import (
-    LayoutType,
-)
-from ...heuristics import (
-    normalise_layout,
-)
 from ...typing import (
     NetworkDataProvider,
     NetworkData,
@@ -25,18 +19,14 @@ from ....utils.internal import (
 class GraphToolDataProvider(NetworkDataProvider):
     def __call__(
         self,
-        layout: Optional[LayoutType] = None,
+        layout: pd.DataFrame,
         vertex_labels: Optional[Sequence[str] | dict[Hashable, str] | pd.Series] = None,
         edge_labels: Optional[Sequence[str] | dict[str]] = None,
     ) -> NetworkData:
         """Create network data object for iplotx from an igraph object."""
 
         # Get layout
-        vertex_df = normalise_layout(
-            layout,
-            network=self.network,
-            nvertices=self.number_of_vertices(),
-        )
+        vertex_df = layout.copy()
         ndim = vertex_df.shape[1]
         vertex_df.columns = _make_layout_columns(ndim)
 
@@ -98,3 +88,21 @@ class GraphToolDataProvider(NetworkDataProvider):
     def number_of_vertices(self):
         """The number of vertices/nodes in the network."""
         return self.network.num_vertices()
+
+    def ensure_layout(self, layout):
+        """Validate or compute a layout for the network, with default options."""
+        from graph_tool import VertexPropertyMap
+        import graph_tool.draw as gt_draw
+
+        nvertices = self.number_of_vertices()
+
+        if nvertices == 0:
+            return []
+
+        if layout is None:
+            layout = gt_draw.hfd_layout(self.network)
+
+        if isinstance(layout, VertexPropertyMap):
+            layout = layout.get_2d_array().T
+
+        return layout

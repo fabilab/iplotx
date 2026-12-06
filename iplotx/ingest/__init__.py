@@ -33,15 +33,32 @@ from .typing import (
     TreeDataProvider,
     TreeData,
 )
+from .heuristics import (
+    normalise_layout,
+)
+
 
 provider_protocols = {
     "network": NetworkDataProvider,
     "tree": TreeDataProvider,
 }
 
-# Internally supported data providers
+
+def _update_data_providers(kind: str):
+    """Update data providers dynamically from external packages."""
+    discovered_providers = importlib.metadata.entry_points(group=f"iplotx.{kind}_data_providers")
+    for entry_point in discovered_providers:
+        if entry_point.name not in data_providers[kind]:
+            try:
+                data_providers[kind][entry_point.name] = entry_point.load()
+            except Exception as e:
+                warnings.warn(f"Failed to load {kind} data provider '{entry_point.name}': {e}")
+
+
+# Preload data providers
 data_providers: dict[str, dict[str, Protocol]] = {kind: {} for kind in provider_protocols}
 for kind in data_providers:
+    # Internally supported data providers
     providers_path = pathlib.Path(__file__).parent.joinpath("providers").joinpath(kind)
     if sys.version_info < (3, 11):
         providers_path = str(providers_path)
@@ -55,6 +72,9 @@ for kind in data_providers:
                 data_providers[kind][module_name] = val
                 break
     del providers_path
+
+    # External data providers via entry points
+    _update_data_providers(kind)
 
 
 def network_library(network) -> str:
@@ -102,7 +122,15 @@ def ingest_network_data(
             f"Currently installed supported libraries: {sup}."
         )
 
-    result = provider(network)(
+    provider_instance = provider(network)
+
+    # Ensure the layout is viable
+    layout = provider_instance.ensure_layout(layout)
+
+    # Normalise the layout to a DataFrame
+    layout = normalise_layout(layout)
+
+    result = provider_instance(
         layout=layout,
         vertex_labels=vertex_labels,
         edge_labels=edge_labels,
@@ -133,9 +161,9 @@ def ingest_tree_data(
             f"Tree library '{tl}' is not installed. Currently installed supported libraries: {sup}."
         )
 
-    result = provider(
-        tree=tree,
-    )(
+    provider_instance = provider(tree)
+
+    result = provider_instance(
         layout=layout,
         directed=directed,
         layout_style=layout_style,
@@ -146,15 +174,3 @@ def ingest_tree_data(
     result["tree_library"] = tl
 
     return result
-
-
-# INTERNAL FUNCTIONS
-def _update_data_providers(kind: str):
-    """Update data providers dynamically from external packages."""
-    discovered_providers = importlib.metadata.entry_points(group=f"iplotx.{kind}_data_providers")
-    for entry_point in discovered_providers:
-        if entry_point.name not in data_providers[kind]:
-            try:
-                data_providers[kind][entry_point.name] = entry_point.load()
-            except Exception as e:
-                warnings.warn(f"Failed to load {kind} data provider '{entry_point.name}': {e}")

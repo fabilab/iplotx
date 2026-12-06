@@ -9,7 +9,7 @@ def test_incomplete_network_protocol():
     protocol = IncompleteProtocol(None)
 
     with pytest.raises(NotImplementedError):
-        protocol()
+        protocol(None)
 
     with pytest.raises(NotImplementedError):
         protocol.check_dependencies()

@@ -17,38 +17,18 @@ from ..typing import (
 )
 
 
-# TODO: some of this logic should be moved into individual providers
-def normalise_layout(layout, network=None, nvertices=None):
-    """Normalise the layout to a pandas.DataFrame."""
-    from . import network_library
-
-    try:
-        import igraph as ig
-    except ImportError:
-        ig = None
-
-    if layout is None:
-        if (network is not None) and (nvertices == 0):
-            return pd.DataFrame(np.zeros((0, 2)))
-        return None
-    if (network is not None) and isinstance(layout, str):
-        if network_library(network) == "igraph":
-            if hasattr(network, layout):
-                layout = network[layout]
-            else:
-                layout = network.layout(layout)
-                # NOTE: This seems like a legit bug in igraph
-                # Sometimes (e.g. sugiyama) the layout has more vertices than the network (?)
-                layout = np.asarray(layout.coords)[: network.vcount()]
-        if network_library(network) == "networkx":
-            layout = dict(network.nodes.data(layout))
-
-    if (ig is not None) and isinstance(layout, ig.layout.Layout):
-        return pd.DataFrame(layout.coords)
-    if isinstance(layout, dict):
-        return pd.DataFrame(layout).T
+def normalise_layout(layout):
+    """Normalise the layout from any provider to a pandas.DataFrame."""
     if isinstance(layout, str):
         raise NotImplementedError("Layout as a string is not supported yet.")
+
+    # If no layout exists, assume 2D.
+    # TODO: This could be smarter but it's such a corner case
+    if len(layout) == 0:
+        return pd.DataFrame(np.zeros((0, 2)))
+
+    if isinstance(layout, dict):
+        return pd.DataFrame(layout).T
     if isinstance(layout, (list, tuple)):
         return pd.DataFrame(np.array(layout))
     if isinstance(layout, pd.DataFrame):
@@ -140,14 +120,16 @@ def normalise_grouping(
     # If an igraph object, convert to a dict of sets
     if ig is not None:
         if isinstance(grouping, ig.clustering.Clustering):
-            layout = normalise_layout(layout)
+            # FIXME: try skipping this
+            # layout = normalise_layout(layout)
             group_dic = defaultdict(set)
             for i, member in enumerate(grouping.membership):
                 group_dic[member].add(i)
             return group_dic
 
         if isinstance(grouping, ig.clustering.Cover):
-            layout = normalise_layout(layout)
+            # FIXME: try skipping this
+            # layout = normalise_layout(layout)
             group_dic = defaultdict(set)
             for i, members in enumerate(grouping.membership):
                 for member in members:

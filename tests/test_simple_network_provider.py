@@ -40,12 +40,14 @@ class GraphTestRunner(unittest.TestCase):
         g["nodes"] = [0, 1, 2, 3, 4]
         ipx.ingest.ingest_network_data(
             g,
+            [[0, 0]] * 5,
         )
 
     def test_with_False_labels(self):
         g = self.make_ring()
         ipx.ingest.ingest_network_data(
             g,
+            [[0, 0]] * 5,
             vertex_labels=False,
         )
 
@@ -53,6 +55,7 @@ class GraphTestRunner(unittest.TestCase):
         g = self.make_ring()
         ipx.ingest.ingest_network_data(
             g,
+            [[0, 0]] * 5,
             vertex_labels=True,
         )
 
@@ -61,6 +64,7 @@ class GraphTestRunner(unittest.TestCase):
         with pytest.raises(ValueError):
             ipx.ingest.ingest_network_data(
                 g,
+                [[0, 0]] * 5,
                 vertex_labels=["x", "y"],
             )
 
@@ -70,6 +74,7 @@ class GraphTestRunner(unittest.TestCase):
         }
         ipx.ingest.ingest_network_data(
             g,
+            [[0, 0]] * 2,
         )
 
     def test_with_layout_dataframe(self):
@@ -92,7 +97,10 @@ class GraphTestRunner(unittest.TestCase):
 
     def test_count_nodes(self):
         g = self.make_ring()
-        network_data = ipx.ingest.ingest_network_data(g)
+        network_data = ipx.ingest.ingest_network_data(
+            g,
+            layout=[[0, 0]] * 5,
+        )
         ptype = network_data["network_library"]
         provider = ipx.ingest.data_providers["network"][ptype]
         nvertices = provider(g).number_of_vertices()

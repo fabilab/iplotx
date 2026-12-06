@@ -10,9 +10,6 @@ import pandas as pd
 from ....typing import (
     LayoutType,
 )
-from ...heuristics import (
-    normalise_layout,
-)
 from ...typing import (
     NetworkDataProvider,
     NetworkData,
@@ -25,18 +22,14 @@ from ....utils.internal import (
 class IGraphDataProvider(NetworkDataProvider):
     def __call__(
         self,
-        layout: Optional[LayoutType] = None,
+        layout: pd.DataFrame,
         vertex_labels: Optional[Sequence[str] | dict[Hashable, str] | pd.Series] = None,
         edge_labels: Optional[Sequence[str] | dict[str]] = None,
     ) -> NetworkData:
         """Create network data object for iplotx from an igraph object."""
 
-        # Get layout
-        vertex_df = normalise_layout(
-            layout,
-            network=self.network,
-            nvertices=self.number_of_vertices(),
-        )
+        # Get layout (TODO: do we need a copy here?)
+        vertex_df = layout.copy()
         ndim = vertex_df.shape[1]
         vertex_df.columns = _make_layout_columns(ndim)
 
@@ -97,3 +90,32 @@ class IGraphDataProvider(NetworkDataProvider):
     def number_of_vertices(self):
         """The number of vertices/nodes in the network."""
         return self.network.vcount()
+
+    def ensure_layout(self, layout: Optional[LayoutType]):
+        """Ensure the layout for the network is viable.
+
+        NOTE: Sugiyama generates additional vertices for edge routing. Those are discarded for now.
+        """
+        import igraph as ig
+
+        network = self.network
+        nvertices = self.number_of_vertices()
+
+        if nvertices == 0:
+            return []
+
+        if layout is None:
+            layout = network.layout("auto")
+            layout = np.asarray(layout.coords)[:nvertices]
+
+        elif isinstance(layout, str):
+            if hasattr(network, layout):
+                layout = network[layout]
+            else:
+                layout = network.layout(layout)
+                layout = np.asarray(layout.coords)[:nvertices]
+
+        if isinstance(layout, ig.layout.Layout):
+            return layout.coords
+
+        return layout

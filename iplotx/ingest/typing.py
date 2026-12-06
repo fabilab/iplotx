@@ -64,7 +64,7 @@ class NetworkDataProvider(Protocol):
 
     def __call__(
         self,
-        layout: Optional[LayoutType] = None,
+        layout: pd.DataFrame,
         vertex_labels: Optional[Sequence[str] | dict[Hashable, str] | pd.Series] = None,
         edge_labels: Optional[Sequence[str] | dict] = None,
     ) -> NetworkData:
@@ -88,6 +88,12 @@ class NetworkDataProvider(Protocol):
     def number_of_vertices(self):
         """The number of vertices/nodes in the network."""
         raise NotImplementedError("Network data providers must implement this method.")
+
+    def ensure_layout(self, layout):
+        """Validate or compute a layout for the network, with default options."""
+        raise NotImplementedError(
+            "Network data providers can implement this method if they want to support a default layout."
+        )
 
 
 class TreeData(TypedDict):
