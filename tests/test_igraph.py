@@ -365,3 +365,62 @@ def test_clustering_directed_large(layout_large_ring):
         ax=ax,
         aspect=1.0,
     )
+
+
+@image_comparison(baseline_images=["clustering_directed_large_nonetwork"], remove_text=True)
+def test_clustering_directed_large_nonetwork(layout_large_ring):
+    g = ig.Graph.Ring(50, directed=True)
+    clu = ig.VertexClustering(g, [0] * 3 + [1] * 17 + [2] * 30)
+    fig, ax = plt.subplots()
+    ipx.graph(
+        grouping=clu,
+        style={
+            "vertex": {
+                "size": 15,
+            },
+            "edge": {
+                "arrow": {
+                    "width": 5,
+                    "height": 5,
+                },
+            },
+            "grouping": {
+                "vertexpadding": 9,
+            },
+        },
+        layout=layout_large_ring,
+        ax=ax,
+        aspect=1.0,
+        margins=0.15,
+    )
+
+
+@image_comparison(baseline_images=["clustering_directed_large_nonetwork_dict"], remove_text=True)
+def test_clustering_directed_large_nonetwork_dict(layout_large_ring):
+    grouping = {
+        "0": set(list(range(3))),
+        "1": set(list(range(3, 20))),
+        "2": set(list(range(20, 50))),
+    }
+    fig, ax = plt.subplots()
+    ipx.graph(
+        grouping=grouping,
+        style={
+            "vertex": {
+                "size": 15,
+            },
+            "edge": {
+                "arrow": {
+                    "width": 5,
+                    "height": 5,
+                },
+            },
+            "grouping": {
+                "vertexpadding": 9,
+            },
+        },
+        layout=layout_large_ring,
+        ax=ax,
+        aspect=1.0,
+        margins=0.15,
+    )

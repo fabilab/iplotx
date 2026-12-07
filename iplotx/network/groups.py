@@ -82,9 +82,11 @@ class GroupingCollection(PatchCollection):
             self.layout = layout = normalise_layout(layout)
             self.ndim = layout.shape[1]
 
+        grouping = normalise_grouping(grouping, self.layout)
+
         patches, grouping, coords_hulls = self._create_patches(
             grouping,
-            layout,
+            self.layout,
             network,
             **kwargs,
         )
@@ -131,7 +133,6 @@ class GroupingCollection(PatchCollection):
         return self.get_vertexpadding() * dpi / 72.0 * self._factor
 
     def _create_patches(self, grouping, layout, network, **kwargs):
-        grouping = normalise_grouping(grouping, layout)
         style = get_style(".grouping")
         style.pop("vertexpadding", None)
 

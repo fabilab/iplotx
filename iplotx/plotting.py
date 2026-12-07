@@ -43,12 +43,21 @@ def network(
     """Plot this network and/or vertex grouping using the specified layout.
 
     Parameters:
-        network: The network to plot. Can be a networkx or igraph graph.
+        network: The network to plot. If None, no network will be drawn (in that case, a.
+            grouping must be specified, see below).
         layout: The layout to use for plotting. If None, the following options are tried ina layout will be looked for in the
             order:
               - Check in the network object for a precomputed layout.
               - Call a default layout function from the network library provider.
             If neither succeeds, an exception is raised.
+        grouping: The grouping to plot. If None, no grouping will be drawn (in that case,
+            a network must be specified, see above). This must be a GroupingType which is
+            used to specify groups of vertices of a network, potentially with overlaps.
+            The most common grouping types are:
+                - A dict mapping group names (str) to sets of vertex IDs.
+                - A list of sets of vertex IDs.
+            Other types are supported specifically for igraph. This functionality might change
+            in the future.
         vertex_labels: The labels for the vertices. If None or False, no vertex labels
             will be drawn. If a list, the labels are taken from the list. If a dict, the keys
             should be the vertex IDs and the values should be the labels. If True (a single

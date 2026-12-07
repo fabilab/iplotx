@@ -18,7 +18,25 @@ from ..typing import (
 
 
 def normalise_layout(layout):
-    """Normalise the layout from any provider to a pandas.DataFrame."""
+    """Normalise the layout from any provider to a pandas.DataFrame.
+
+    Parameters:
+        layout: The layout to normalise.
+
+    Returns:
+        A pandas DataFrame with the normalised layout.
+    """
+    # NOTE: There is a corner case with groupings that require deeper re-engineering.
+    # For now, deal with the obvious case from igraph here
+    try:
+        import igraph as ig
+    except ImportError:
+        ig = None
+
+    if (ig is not None) and isinstance(layout, ig.layout.Layout):
+        layout = layout.coords
+    # end of the corner case
+
     if isinstance(layout, str):
         raise NotImplementedError("Layout as a string is not supported yet.")
 
@@ -35,7 +53,8 @@ def normalise_layout(layout):
         return layout
     if isinstance(layout, np.ndarray):
         return pd.DataFrame(layout)
-    raise TypeError("Layout could not be normalised.")
+
+    raise TypeError(f"Layout could not be normalised: {layout}")
 
 
 def normalise_tree_layout(
