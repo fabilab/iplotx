@@ -49,6 +49,12 @@ ipx.plot(g, layout)
 ## Documentation
 See [documentation](https://iplotx.readthedocs.io/en/latest/) and [gallery](https://iplotx.readthedocs.io/en/latest/gallery/index.html).
 
+## Contributing
+Contributors at all levels are welcome! Open an issue with a bug report or feature request, or create a draft PR if you would like to add specific functionality to `iplotx`.
+
+## Maintenance
+See the [maintenance docs](https://iplotx.readthedocs.io/en/latest/maintenance.html).
+
 ## Citation
 If you use `iplotx` for publication figures, please cite:
 
@@ -71,6 +77,7 @@ F. Zanini. A universal tool for visualisation of networks and trees in Python. F
 - Edge tension, edge waypoints, and edge ports. ✅
 - Choice of tree layouts and orientations. ✅
 - Tree-specific options: cascades, subtree styling, split edges, etc. ✅
+- Provider-specific default layout. ✅
 - (WIP) Support uni- and bi-directional communication between graph object and plot object.🏗️
 
 ## Authors
